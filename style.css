@@ -51,6 +51,7 @@ body {
 
 .switchButton{
     margin-top: 2em;
+    margin-right: 2em;
     padding: .5em;
     border-radius: .5em;
     background-color: var(--bg-color);
@@ -149,4 +150,9 @@ body {
 /* O span dentro do número ajuda a desfazer a rotação */
 .number span {
     display: inline-block;
+}
+
+.btns{
+    display: flex;
+    flex-direction: row;
 }

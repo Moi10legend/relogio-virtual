@@ -4,7 +4,14 @@ const switchBtn = document.getElementById('switchButton');
 const themeBtn = document.getElementById('themeButton');
 const soundBtn = document.getElementById('soundButton');
 
-//let soundEnabled = false;
+let soundEnabled = false;
+// Cria o objeto de áudio do JavaScript
+const tickSound = new Audio('tic.m4a'); 
+// Dica: garanta que o áudio seja bem curto (menos de 1 segundo)
+
+// Contexto de Áudio (Web Audio API) para gerar o "tic-tac" sem precisar baixar MP3
+// const AudioContext = window.AudioContext || window.webkitAudioContext;
+// const audioCtx = new AudioContext()
 
 function updateClock(){
     const now = new Date
@@ -33,28 +40,36 @@ function updateClock(){
 
     const options = {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'};
     document.getElementById("full-date").innerText = now.toLocaleDateString("pt-br", options)
-
 }
 
-switchBtn.addEventListener('click', () => {
-    digitalClock.classList.toggle('hidden');
-    analogClock.classList.toggle('hidden');
-});
 
-themeBtn.addEventListener('click', () => {
-    document.body.classList.toggle('light-mode');
-});
+//Função de click com o som vindo do contexto do navegador
+// function playTick() {
+//     if (!soundEnabled) return;
+            
+//     // Retoma o contexto de áudio se o navegador tiver bloqueado inicialmente
+//     if (audioCtx.state === 'suspended') {
+//         audioCtx.resume();
+//     }
 
-// soundBtn.addEventListener('click', () => {
-//             soundEnabled = !soundEnabled;
-//             if (soundEnabled) {
-//                 soundBtn.innerText = "Desligar Som 🔊";
-//                 // Inicia o contexto de áudio em interações de clique do usuário
-//                 if (audioCtx.state === 'suspended') audioCtx.resume();
-//             } else {
-//                 soundBtn.innerText = "Ligar Som 🔇";
-//             }
-//         });
+//     const osc = audioCtx.createOscillator();
+//     const gainNode = audioCtx.createGain();
+
+//     osc.connect(gainNode);
+//     gainNode.connect(audioCtx.destination);
+
+//     // Configurando um som curto e agudo de "tic"
+//     osc.type = 'sine';
+//     osc.frequency.setValueAtTime(1000, audioCtx.currentTime); 
+//     osc.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+            
+//     // Controle de volume rápido para soar como um estalo
+//     gainNode.gain.setValueAtTime(1, audioCtx.currentTime);
+//     gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+
+//     osc.start(audioCtx.currentTime);
+//     osc.stop(audioCtx.currentTime + 0.05);
+// }
 
 function createClockFace() {
     // 1. Criando os 60 tracinhos (minutos/segundos)
@@ -92,6 +107,36 @@ function createClockFace() {
     }
 }
 
+soundBtn.addEventListener('click', () => {
+    soundEnabled = !soundEnabled; // Inverte o estado
+    
+    if (soundEnabled) {
+        soundBtn.innerText = "Desligar Som 🔊";
+        // Toca uma vez imediatamente para o usuário saber que funcionou
+        // tickSound.play().catch(e => console.log("Erro ao reproduzir áudio:", e)); 
+    } else {
+        soundBtn.innerText = "Ligar Som 🔇";
+    }
+});
+
+switchBtn.addEventListener('click', () => {
+    digitalClock.classList.toggle('hidden');
+    analogClock.classList.toggle('hidden');
+});
+
+themeBtn.addEventListener('click', () => {
+    document.body.classList.toggle('light-mode');
+});
+
 createClockFace()
-setInterval(updateClock, 1000)
+setInterval(() => {
+    updateClock()
+
+    if (soundEnabled) {
+        // Volta o áudio pro começo caso o arquivo seja maior que 1 segundo
+        tickSound.currentTime = 0; 
+        tickSound.play().catch(e => console.log("Aguardando interação", e));
+        }
+    }
+, 1000)
 updateClock()
